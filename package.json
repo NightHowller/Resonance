@@ -12,7 +12,7 @@
     "start": "cd apps/desktop && next start",
     "lint": "npm run desktop:lint",
     "typecheck": "npm run desktop:check",
-    "test": "vitest run",
+    "test": "node --test tests/*.test.mjs",
     "db:generate": "echo The desktop tree has no database layer",
     "db:migrate": "echo The desktop tree has no database layer",
     "db:seed": "echo The desktop tree has no database layer",
@@ -24,24 +24,24 @@
     "desktop:check": "tsc --noEmit -p apps/desktop/tsconfig.json"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0",
-    "typescript": "^5.7.2"
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@typescript-eslint/parser": "8.75.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "sharp": "0.33.5",
+    "typescript": "5.9.3",
+    "vitest": "2.1.9"
   },
   "engines": {
     "node": ">=20"
   },
-  "allowScripts": {
-    "@prisma/client@6.19.3": true,
-    "@prisma/client@7.10.1": true,
-    "@prisma/engines@6.19.3": true,
-    "prisma@6.19.3": true,
-    "esbuild@0.28.2": true,
-    "esbuild@0.21.5": true,
-    "sharp@0.35.6": true,
-    "sharp@0.33.5": true,
-    "msgpackr-extract@3.0.7": true
-  },
   "dependencies": {
-    "@prisma/client": "^6.19.3"
+    "@tanstack/react-virtual": "3.14.34",
+    "lucide-react": "1.89.0",
+    "next": "15.5.29",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

@@ -1,9 +1,13 @@
 "use client"
 import {useCallback,useEffect,useSyncExternalStore,useMemo,useRef,useState,type ReactNode} from "react"
 import {AudioLines,Disc3,ListMusic,FolderPlus,ListEnd,ListStart,Library as Books,Heart,ListPlus,Shuffle,Repeat1,Pin,LayoutGrid,HardDrive,House,Settings2,Headphones,Upload,Search,Play,Pause,SkipBack,SkipForward,Repeat,Volume2,VolumeX,Plus,X,List,ChevronUp,ChevronDown,ArrowLeft,Clock3,Pencil,Download,Trash2,RefreshCw,FolderOpen,PanelLeftClose,Check,Globe} from "lucide-react"
+import {Ellipsis,AudioWaveform} from "lucide-react"
+import {RemixRoom} from "./RemixRoom"
+import {PrepareMixes} from "./PrepareMixes"
+import {unavailable} from "./remix"
 import {useVirtualizer} from "@tanstack/react-virtual"
 import {api,Track,Library,Playlist,Row,Hit,GHit,GTrack,GList,GJob,move,quality,albumKey} from "./core"
-import {formatDuration as duration,formatLongDuration as longTime} from "../../web/lib/format"
+import {formatDuration as duration,formatLongDuration as longTime} from "./playback"
 import {prepare,usePlayer} from "./usePlayer"
 import {Home,TastePanel,useTaste} from "./Home"
 import {Art,GArt,Covers} from "./Art"
@@ -55,6 +59,14 @@ export default function Page(){
  const profile=useTaste()
  const {page,id}=stack[stack.length-1]
  const a=usePlayer(db.tracks,msg),{p,track}=a
+ const [remix,setRemix]=useState<Track|null>()
+ const [menu,setMenu]=useState<Track>()
+ function openRemix(song:Track|null){
+   setMenu(undefined)
+   a.enterRoom()
+   setRemix(song)
+ }
+ const demo=<button id="remixDemo" className="chip" onClick={()=>openRemix(null)}><AudioWaveform/>Try Remix Room</button>
  const [onlineCovers,setCovers]=useState(false)
  const [theater,setTheater]=useState<{id:string,title:string,artist:string}>()
  const wasPlaying=useRef(false)
@@ -120,7 +132,7 @@ export default function Page(){
  useEffect(()=>{if(note){const t=setTimeout(()=>msg(""),2500);return ()=>clearTimeout(t)}},[note])
  useEffect(()=>{
    function key(e:KeyboardEvent){
-     if(modal||pickTrack)return
+     if(modal||pickTrack||menu||remix!==undefined)return
      if(e.ctrlKey&&e.key==="k"){e.preventDefault();if(page!=="Search")go("Search");search.current?.focus();search.current?.select()}
      if(e.key==="Escape"){
        if(theater){closeTheaterRef.current();return}
@@ -131,7 +143,7 @@ export default function Page(){
      if(e.key==="q"&&!(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement))panel(d=>d==="Queue"?"":"Queue")
      }
      window.addEventListener("keydown",key);return ()=>window.removeEventListener("keydown",key)
-     },[modal,pickTrack,focusMode,q,page,go,theater])
+     },[modal,pickTrack,menu,remix,focusMode,q,page,go,theater])
  useEffect(()=>{
    if(!q.trim()){hits([]);waiting(false);setSerr("");return}
    const controller=new AbortController();waiting(true)
@@ -406,7 +418,7 @@ export default function Page(){
        <div className="actions">{r&&<><button title="Move up" disabled={!i} onClick={()=>edit("order",{ids:move(l!.rows,i,i-1).map(x=>x.id)})}><ChevronUp/></button>
        <button title="Move down" disabled={i===length-1} onClick={()=>edit("order",{ids:move(l!.rows,i,i+1).map(x=>x.id)})}><ChevronDown/></button></>}
        {ok?<>{heart(t)}{queueActions(t)}
-       <button title="Add to playlist" onClick={()=>show({kind:"add",track:t})}><ListPlus/></button></>:r?<button className="chip" onClick={()=>{find("");show({kind:"review",row:r})}}>{r.status==="Review"?"Review":"Find file"}</button>:<small>Missing</small>}</div>
+       <button data-remix-menu title="Track menu" aria-label={"Track menu for "+t.title} onClick={()=>setMenu(t)}><Ellipsis/></button></>:r?<button className="chip" onClick={()=>{find("");show({kind:"review",row:r})}}>{r.status==="Review"?"Review":"Find file"}</button>:<small>Missing</small>}</div>
      </div>
    }}/></>
  }
@@ -438,12 +450,15 @@ export default function Page(){
  }
  function content(){
    if(page==="Equalizer")return <Equalizer engine={a.sound} track={track} playing={a.playing}/>
-   if(page==="Home")return <Home db={db} player={a} profile={profile} go={go} listen={listen} find={s=>{gtype("Songs");gquery(s);go("Global")}} add={addButton} importLists={importButton}/>
+   if(page==="Home")return <Home db={db} player={a} profile={profile} go={go} listen={listen} find={s=>{gtype("Songs");gquery(s);go("Global")}} add={addButton} importLists={<>{importButton}{demo}</>}/>
    if(page==="Your Library"||page==="Search")return browse()
    if(page==="Global")return globalView()
    if(page==="Global Album"||page==="Global Playlist"||page==="Global Artist")return globalBrowse()
    if(page==="Sessions")return <Sessions player={a} by={by} note={msg} history={recent.length?table(recent):<p>Play a local track to start your history.</p>}/>
-   if(page==="Now Playing")return <><div className="roomHead"><div className="eyebrow">Now Playing</div>{track&&<button className="chip" aria-pressed={phosphor} onClick={()=>light(!phosphor)}><AudioLines/>{phosphor?"Cover only":"Phosphor"}</button>}{track&&<button className="chip" onClick={()=>{panel("");focus(!focusMode)}}>{focusMode?<Minimize/>:<Maximize/>}{focusMode?"Exit focus":"Focus"}</button>}</div>
+   if(page==="Now Playing")return <><div className="roomHead"><div className="eyebrow">Now Playing</div>
+    {track&&<button className="chip" id="remixNow" disabled={!!unavailable(track)} title={unavailable(track)||"Remix this song"} onClick={()=>openRemix(track)}><AudioWaveform/>Remix</button>}
+    {(!track||unavailable(track))&&demo}
+    {track&&<button className="chip" aria-pressed={phosphor} onClick={()=>light(!phosphor)}><AudioLines/>{phosphor?"Cover only":"Phosphor"}</button>}{track&&<button className="chip" onClick={()=>{panel("");focus(!focusMode)}}>{focusMode?<Minimize/>:<Maximize/>}{focusMode?"Exit focus":"Focus"}</button>}</div>
     {track?<div className={phosphor?"record withScope":"record"}><div className="sleeve"><Art t={track}/></div>
     {phosphor&&<div className="lightShow"><div className="eyebrow">Phosphor　 /　 32 bands</div><Phosphor engine={a.sound} track={track} playing={a.playing}/></div>}
     <div className="liner"><div className="eyebrow">{a.buffering?"Buffering":a.playing?"Playing":"Paused"} · {p.index+1} / {p.queue.length}</div>
@@ -452,12 +467,13 @@ export default function Page(){
     {track.videoId&&<button className="chip watch" onClick={()=>watch(track.videoId!,track.title,track.artist)}><Video/>Watch</button>}
     <button className="chip" onClick={()=>videos(track.title,track.artist)}><Search/>Find music video</button>
     {heart(track)}<button className="chip" onClick={()=>panel("Lyrics")}><Mic2/>Lyrics</button><button className="chip" onClick={()=>panel("Queue")}><ListMusic/>Queue</button><button className="chip" onClick={()=>a.item?.online?listen({...track,artists:[track.artist]},true):queueSong(track)}><Plus/>Queue again</button></div>
-    <p>Source · {a.item?.online?"Stream":"Local file"} · {quality(track)||"Format unknown"}</p>
+    {unavailable(track)&&<p>Remix unavailable · {unavailable(track)}</p>}<p>Source · {a.item?.online?"Stream":"Local file"} · {quality(track)||"Format unknown"}</p>
     {track.videoId&&!a.item?.online&&<button className="chip" disabled={refreshing} onClick={()=>run(()=>repair(track))}><RefreshCw/>{refreshing?"Refreshing…":"Refresh details"}</button>}
     </div></div>:<><h1>Nothing playing</h1><button className="primary" onClick={()=>go("Your Library")}>Choose a record</button></>}</>
    if(page==="Settings")return <div className="control"><div className="eyebrow">Settings</div><h1>Control Room</h1>
     <section><h2>Sound & Devices</h2><div>{qualityBar}<p>Source · {track?quality(track)||"Format unknown":"No track selected"}<br/>Windows default output · Hardware format unverified</p><button className="chip" onClick={()=>go("Equalizer")}><SlidersVertical/>Equalizer · {a.sound.s.enabled?"On":"Bypassed"}</button></div></section>
     <section><h2>Playback & Queue</h2><div><div className="line"><button className="chip" aria-pressed={p.shuffle} onClick={a.shuffle}>Shuffle</button><button className="chip" onClick={()=>a.change({repeat:p.repeat==="off"?"all":p.repeat==="all"?"one":"off"})}>Repeat · {p.repeat}</button><button className="chip" onClick={()=>panel("Queue")}>Queue · {p.queue.length}</button></div><p>Playback resumes paused when you reopen Resonance.</p></div></section>
+    <PrepareMixes player={p} by={by} likes={likes} busy={a.playing||a.buffering||!!scan||remix!==undefined}/>
     <section><h2>Performance & Cache</h2><div><p>Global artwork stays in memory for up to seven days or until you quit. Downloads remain on disk.</p><div className="line"><button className="chip" onClick={()=>run(async()=>{await api("global/art/clear",{});msg("Artwork cache cleared")})}>Clear artwork cache</button><button className="chip" onClick={()=>panel("Downloads")}>View transfers</button></div></div></section>
     <section><h2>Library & Import</h2><div>
     <label className="line"><input type="checkbox" checked={onlineCovers} onChange={e=>{const enabled=e.target.checked;void run(async()=>setCovers(await api<boolean>("cover-mode",enabled)))}}/>Find missing covers online</label>
@@ -574,6 +590,15 @@ allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScree
  <button title="Queue" className={drawer==="Queue"?"active":""} onClick={()=>toggle("Queue")}><ListMusic/><span>Queue {p.queue.length}</span></button>
  <button title="Mute" onClick={()=>a.volume(p.volume,!p.muted)}>{p.muted?<VolumeX/>:<Volume2/>}</button>
  <input type="range" min="0" max="1" step=".01" aria-label="Volume" value={p.muted?0:p.volume} onChange={e=>a.volume(+e.target.value)}/></div></footer>
+ {menu&&<Modal title={menu.title} close={()=>setMenu(undefined)}>
+    <div className="line">
+      <button id="remixSelected" className="primary" disabled={!!unavailable(menu)} onClick={()=>openRemix(menu)}><AudioWaveform/>Remix</button>
+      <button className="chip" onClick={()=>{show({kind:"add",track:menu});setMenu(undefined)}}><ListPlus/>Add to playlist</button>
+      {demo}
+    </div>
+    {unavailable(menu)&&<p>{unavailable(menu)}</p>}
+ </Modal>}
+ {remix!==undefined&&<RemixRoom key={remix?.id??"demo"} track={remix} player={a} demo={()=>setRemix(null)} close={()=>{setRemix(undefined);a.leaveRoom()}}/>}
  {pickTrack&&<Modal title="Surprise me" close={()=>pickAnother(undefined)}><div className="lucky"><Art t={pickTrack}/><div><h2>{pickTrack.title}</h2><p>{pickTrack.artist} · {pickTrack.album}</p></div></div>
  <div className="line"><button className="primary" onClick={()=>{a.context([pickTrack]);pickAnother(undefined)}}><Play/>Play</button>
  <button className="chip" onClick={()=>{queueSong(pickTrack);pickAnother(undefined)}}><Plus/>Queue</button>

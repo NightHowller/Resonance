@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from "react"
-import {formatDuration} from "../../web/lib/format"
+import {formatDuration} from "./playback"
 import type {Track} from "./core"
 import "./wave.css"
 
@@ -10,9 +10,9 @@ const cache=new Map<string,Float32Array|null>()
 const pending=new Map<string,{controller:AbortController,readers:number,result:Promise<Float32Array|null>}>()
 let lastDecode=Promise.resolve()
 
-async function analyse(id:string,online:boolean,signal:AbortSignal){
+async function analyse(id:string,signal:AbortSignal){
   signal.throwIfAborted()
-  const response=await fetch((online?"/api/listen/":"/api/media/")+encodeURIComponent(id),{signal,priority:"low"})
+  const response=await fetch("/api/media/"+encodeURIComponent(id),{signal,priority:"low"})
   const bytes=Number(response.headers.get("Content-Length"))
   if(!response.ok||!Number.isFinite(bytes)||bytes<=0||bytes>64*1024*1024){
     await response.body?.cancel()
@@ -38,7 +38,7 @@ async function analyse(id:string,online:boolean,signal:AbortSignal){
   return levels.map(power=>Math.sqrt(power/peak))
 }
 
-function subscribe(key:string,id:string,online:boolean,show:(data:Float32Array)=>void){
+function subscribe(key:string,id:string,show:(data:Float32Array)=>void){
   if(cache.has(key)){
     const data=cache.get(key)
     if(data)show(data)
@@ -49,7 +49,7 @@ function subscribe(key:string,id:string,online:boolean,show:(data:Float32Array)=
     const controller=new AbortController()
     // Web Audio cannot cancel a decode already in flight. Serialize it so
     // even very rapid skips cannot start a pile of concurrent decoders.
-    const result=lastDecode.then(()=>analyse(id,online,controller.signal)).catch(()=>null)
+    const result=lastDecode.then(()=>analyse(id,controller.signal)).catch(()=>null)
     lastDecode=result.then(data=>{
       if(controller.signal.aborted)return
       pending.delete(key)
@@ -100,15 +100,16 @@ type Props={track?:Track,online:boolean,seconds:number,seek:(t:number)=>void}
 export function WaveSeek({track,online,seconds,seek}:Props){
   const [wave,setWave]=useState<{key:string,data:Float32Array}>()
   const id=track?.id,ms=track?.ms||0
-  const key=track?.ready&&ms>0&&ms<=600000?[online?"stream":"file",id,track.added,ms].join(":"):""
+  // Streams retain the normal seek control without a second full-song fetch.
+  const key=!online&&track?.ready&&!track.videoId&&ms>0&&ms<=600000?[id,track.added,ms].join(":"):""
   useEffect(()=>{
     if(!id||!key)return
     let unsubscribe:(()=>void)|undefined
     const timer=setTimeout(()=>{
-      unsubscribe=subscribe(key,id,online,data=>setWave({key,data}))
+      unsubscribe=subscribe(key,id,data=>setWave({key,data}))
     },cache.has(key)?0:350)
     return ()=>{clearTimeout(timer);unsubscribe?.()}
-  },[key,id,online])
+  },[key,id])
   const elapsed=formatDuration(seconds*1000),duration=formatDuration(ms)
   return <div className="progress waveSeek">
     <small>{elapsed}</small>

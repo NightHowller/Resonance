@@ -16,10 +16,12 @@ partial class Desk{
                 var fixtures=new[]{(1,"Tone 1","Tester"),(2,"Tone 2","Tester"),(3,"Tone 3","Tester"),(4,"Cr\u00e8me 4","D\u00e9j\u00e0 Vu"),(5,"Tone 11","Tester")};
                 foreach(var (i,title,artist) in fixtures){
                     var path=Path.Combine(Fixture,i+".wav");
-                    using(var w=new BinaryWriter(File.Create(path))){
-                        w.Write("RIFF"u8);w.Write(36+2*44100*9);w.Write("WAVEfmt "u8);w.Write(16);w.Write((short)1);w.Write((short)1);
-                        w.Write(44100);w.Write(88200);w.Write((short)2);w.Write((short)16);w.Write("data"u8);w.Write(2*44100*9);
-                        for(int j=0;j<44100*9;j++)w.Write((short)((i==1&&j%22050<3600?3600:300)*Math.Sin(2*Math.PI*(220+i*55)*j/44100)));
+                    if(i==2)File.Copy(Path.Combine(AppContext.BaseDirectory,"local-song.wav"),path);
+                    else using(var w=new BinaryWriter(File.Create(path))){
+                        var rate=i==3?96000:44100;
+                        w.Write("RIFF"u8);w.Write(36+2*rate*9);w.Write("WAVEfmt "u8);w.Write(16);w.Write((short)1);w.Write((short)1);
+                        w.Write(rate);w.Write(2*rate);w.Write((short)2);w.Write((short)16);w.Write("data"u8);w.Write(2*rate*9);
+                        for(int j=0;j<rate*9;j++)w.Write((short)((i==1&&j%(rate/2)<3600?3600:300)*Math.Sin(2*Math.PI*(220+i*55)*j/rate)));
                     }
                     using var f=TagLib.File.Create(path);f.Tag.Title=title;f.Tag.Album="Signal";f.Tag.Performers=[artist];f.Tag.Track=(uint)i;f.Save();
                 }
@@ -60,9 +62,11 @@ partial class Desk{
         if(again){
             await WaitFor("document.querySelector('#current').textContent.includes('Tone 2') && document.querySelector('audio').paused && document.querySelector('audio').currentTime>0");
             Log("PASS paused reopen "+library.Playback.Seconds);
+            await TestRemixNowPlaying();
             var idx0=library.Playback.Index;
             var before=await Js("document.querySelector('#current').textContent");
-            await Js("document.querySelector('audio').currentTime=8.6;document.querySelector('audio').play()");
+            await WaitFor("document.querySelector('audio').readyState>=1");
+            await Js("document.querySelector('audio').currentTime=document.querySelector('audio').duration-.4;document.querySelector('audio').play()");
             await WaitFor("document.querySelector('#current').textContent!=="+before+" && document.querySelector('audio').currentTime>.2");
             await Task.Delay(250);
             Check(library.Playback.Index==idx0+1,"automatic transition after reopen");
@@ -71,6 +75,7 @@ partial class Desk{
         }
         await WaitFor("document.querySelector('.inspired')?.innerText.includes('Tester')");
         await CaptureUi(1440,900,"welcome");
+        await TestRemixDemo();
         await Js("document.querySelector('#add').click()");
         for(int n=0;n<40&&library.Count<5;n++)await Task.Delay(100);
         Log($"scan {library.Count} rejected {library.Rejected}");
@@ -84,6 +89,7 @@ partial class Desk{
         await WaitFor("document.querySelector('main h1')?.innerText==='Signal' && document.querySelector('[data-play=\"Tone 1\"]')");
         await Js("document.querySelector('[data-play=\"Tone 1\"]').click()");
         await WaitFor("document.querySelector('audio').currentTime>.3");
+        await TestLocalRemix();
         await Js("document.querySelector('[title=Equalizer]').click()");
         await WaitFor("parseInt(document.querySelector('.scopeStats div span')?.innerText)>260&&parseInt(document.querySelector('.scopeStats div span')?.innerText)<290");
         Check(true,"audio sphere measures 275 Hz tone");
@@ -123,6 +129,8 @@ partial class Desk{
         await Task.Delay(400);
         Log("PASS advance "+library.Playback.Index+" "+library.Playback.Seconds);
         await Checks();
+        await TestRemixPreparation();
+        await RemixStorageChecks();
         Close();
     }
 }

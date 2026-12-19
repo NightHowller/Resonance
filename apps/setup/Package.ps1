@@ -8,11 +8,13 @@ $root=$PWD.Path
 $stage=Join-Path $root ('.scratch\pack-'+[guid]::NewGuid().ToString('N'))
 $payload="$stage\app"
 New-Item -ItemType Directory $payload | Out-Null
-$version='2.1.0'
+$version='2.2.0'
 $release=if($QA){$stage}else{"$root\artifacts\release\$version"}
 $setup="$release\Resonance-Setup-x64.exe"
 if(Test-Path -LiteralPath $setup){throw "Version already built"}
-if(!(Test-Path apps/desktop/out/index.html)){throw 'Build apps/desktop first'}
+foreach($asset in 'index.html','remix-analysis.js','remix-engine.js','afterglow.svg','Remix-Credits.txt'){
+  if(!(Test-Path "apps/desktop/out/$asset")){throw "Missing $asset. Build apps/desktop first."}
+}
 node apps/setup/icon.cjs "$stage\icon.ico"
 if($LASTEXITCODE){throw 'icon'}
 Push-Location apps/windows
@@ -24,13 +26,14 @@ Copy-Item apps/desktop/out "$payload\ui" -Recurse
 Copy-Item "$root\tools\yt-dlp.exe" "$payload\yt-dlp.exe"
 Copy-Item "$root\tools\qjs.exe" "$payload\qjs.exe"
 $licenses=New-Item -ItemType Directory "$payload\Licenses"
+Copy-Item "$payload\ui\Remix-Credits.txt" $licenses
 Copy-Item 'C:\Program Files\Git\ucrt64\share\licenses\libtasn1\COPYING.LESSERv2' "$licenses\TagLibSharp-LGPL-2.1.txt"
 Copy-Item "$env:NUGET_PACKAGES\microsoft.netcore.app.runtime.win-x64\10.0.15\*.txt" $licenses
 foreach($pkg in 'next','react','react-dom','lucide-react','@tanstack/react-virtual','@tanstack/virtual-core'){
   $name=$pkg.Replace('/','-')
   Get-ChildItem "node_modules\$pkg\license*" | Select-Object -First 1 | Copy-Item -Destination "$licenses\$name.txt"
 }
-'Resonance Music 2.1.0 • WebView2, .NET 10, Microsoft.Data.Sqlite and SQLitePCLRaw. TagLibSharp 2.3.0, Brian Nickel, Gabriel Burt, Stephen Shaw and contributors, LGPL 2.1. Source and build instructions at https://github.com/mono/taglib-sharp . The separate library DLL may be replaced with a compatible modified version. Bundled tools: yt-dlp (The yt-dlp project, Unlicense) and QuickJS-NG 0.18.0 (Fabrice Bellard, MIT).' | Set-Content "$licenses\Components.txt"
+'Resonance Music 2.2.0 • WebView2, .NET 10, Microsoft.Data.Sqlite and SQLitePCLRaw. TagLibSharp 2.3.0, Brian Nickel, Gabriel Burt, Stephen Shaw and contributors, LGPL 2.1. Source and build instructions at https://github.com/mono/taglib-sharp . The separate library DLL may be replaced with a compatible modified version. Bundled tools: yt-dlp (The yt-dlp project, Unlicense) and QuickJS-NG 0.18.0 (Fabrice Bellard, MIT).' | Set-Content "$licenses\Components.txt"
 $compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $flags=@('/nologo','/target:winexe','/platform:x64','/optimize+',"/win32icon:$stage\icon.ico",'/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:Microsoft.CSharp.dll')
 if($QA){$flags+='/define:QA'}
@@ -46,7 +49,9 @@ New-Item -ItemType Directory $release -Force | Out-Null
 if($LASTEXITCODE){throw 'installer compile'}
 "Stage $stage"
 Get-Item -LiteralPath $setup | Select-Object FullName,Length
-(Get-FileHash $setup).Hash
+$hash=(Get-FileHash -Algorithm SHA256 $setup).Hash.ToLowerInvariant()
+"$hash  Resonance-Setup-x64.exe" | Set-Content -Encoding ascii "$release\SHA256SUMS.txt"
+$hash
 if($QA){
     if($LaunchQA){
         Add-Type -TypeDefinition '

@@ -1,2 +1,8 @@
-import config from "../web/eslint.config.mjs"
-export default [...config, { files: ["app/**/*.ts","app/**/*.tsx"], rules: {"react-hooks/rules-of-hooks":"error"} }]
+import parser from "@typescript-eslint/parser"
+import hooks from "eslint-plugin-react-hooks"
+export default [{
+  files: ["app/**/*.ts","app/**/*.tsx"],
+  languageOptions: {parser},
+  plugins: {"react-hooks":hooks},
+  rules: {"react-hooks/rules-of-hooks":"error", "react-hooks/exhaustive-deps":"warn"}
+}]

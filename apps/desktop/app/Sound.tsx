@@ -122,7 +122,7 @@ const samples=Array.from({length:2368},(_,i)=>{
  return {y,r,cos:Math.cos(azimuth),sin:Math.sin(azimuth),band:Math.floor(totalBands*fraction)}
 })
 const defaultInks=["#e5ac80","#8ac4b4","#f7e5bb"]
-function artworkPalette(image:HTMLImageElement){
+export function artworkPalette(image:HTMLImageElement){
  const sample=document.createElement("canvas")
  sample.width=sample.height=24
  const pen=sample.getContext("2d")

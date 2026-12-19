@@ -1,6 +1,6 @@
 import {useEffect,useState,type ReactNode} from "react"
 import {Bookmark,Trash2} from "lucide-react"
-import {formatDuration} from "../../web/lib/format"
+import {formatDuration} from "./playback"
 import {api,type Entry,type Player,type Track} from "./core"
 import {Art} from "./Art"
 import type {usePlayer} from "./usePlayer"
