@@ -1,0 +1,47 @@
+{
+  "name": "resonance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Resonance — a complete, self-hosted music & podcast streaming platform. Unlimited, ad-free, for everyone.",
+  "workspaces": [
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "cd apps/desktop && next dev",
+    "build": "npm run desktop:build",
+    "start": "cd apps/desktop && next start",
+    "lint": "npm run desktop:lint",
+    "typecheck": "npm run desktop:check",
+    "test": "vitest run",
+    "db:generate": "echo The desktop tree has no database layer",
+    "db:migrate": "echo The desktop tree has no database layer",
+    "db:seed": "echo The desktop tree has no database layer",
+    "db:reset": "echo The desktop tree has no database layer",
+    "e2e": "echo The desktop tree has no e2e suite",
+    "ci": "npm run lint && npm run typecheck && npm test",
+    "desktop:build": "cd apps/desktop && next build",
+    "desktop:lint": "cd apps/desktop && eslint app",
+    "desktop:check": "tsc --noEmit -p apps/desktop/tsconfig.json"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/client@7.10.1": true,
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true,
+    "sharp@0.35.6": true,
+    "sharp@0.33.5": true,
+    "msgpackr-extract@3.0.7": true
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3"
+  }
+}

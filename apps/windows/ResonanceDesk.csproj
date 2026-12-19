@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <WindowsSdkPackageVersion>10.0.19041.56</WindowsSdkPackageVersion>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ResonanceDesk</AssemblyName>
+    <Version>2.1.0</Version>
+    <WebViewSdk Condition="'$(WebViewSdk)'==''">$(ProgramFiles)\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\ModelBuilder</WebViewSdk>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
+    <Reference Include="Microsoft.Web.WebView2.Core" HintPath="$(WebViewSdk)\Microsoft.Web.WebView2.Core.dll"/>
+    <Reference Include="Microsoft.Web.WebView2.WinForms" HintPath="$(WebViewSdk)\Microsoft.Web.WebView2.WinForms.dll"/>
+    <None Include="$(WebViewSdk)\runtimes\win-x64\native\WebView2Loader.dll" Link="WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Remove="global.json" />
+  </ItemGroup>
+</Project>
+
+

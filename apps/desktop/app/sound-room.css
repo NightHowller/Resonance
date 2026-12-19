@@ -1,0 +1,68 @@
+/* The response and spectrum share only their frequency axis. */
+.studio .response{
+ display:block;height:auto;background:#112e27;color:#faf3de;
+ padding:10px 14px;border:1px solid #b6c9b833;border-radius:4px;
+ margin:12px 0 6px;font-variant-numeric:tabular-nums;
+}
+.studio .response span{font:400 11px/1.3 Room,sans-serif;color:inherit}
+.studio .response .eqKey{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:12px}
+.studio .eqKey span{display:flex;align-items:center;gap:7px;font-size:12px}
+.studio .eqKey span:before{content:"";width:22px;height:2px;background:currentColor}
+.studio .eqKey span:first-child,.studio .gainAxis{color:#f1dda8}
+.studio .eqKey span:last-child,.studio .levelAxis{color:#ffab8e}
+.studio .eqPlot{height:clamp(108px,15vh,210px);display:grid;grid-template-columns:30px minmax(0,1fr) 30px}
+.studio .eqPlot svg{width:100%;height:100%;overflow:visible}
+.studio .eqPlot>div{display:flex;flex-direction:column;justify-content:space-between;padding-right:7px;margin-block:-6px}
+.studio .eqPlot .levelAxis{padding-right:0}
+.studio .eqTicks{display:flex;justify-content:space-between;margin:6px 30px 0;color:#cbd6cd}
+.studio .eqTicks span{width:0;display:flex;justify-content:center}
+.studio .console{align-items:stretch;gap:clamp(14px,2cqw,32px);border:0;overflow:visible}
+.studio:not(.immerse) .console{grid-template-columns:minmax(265px,32%) minmax(0,1fr)}
+.studio .console .mixer{
+ --ink:#fff7e9;--muted:#cad4c9;--hot:#f3c095;--ice:#f3c095;--line:#547063;
+ --pine:#fff7e9;--soft:#ffffff12;
+ background:#203e33;color:var(--ink);color-scheme:dark;border-radius:6px;
+ padding:clamp(14px,1.7cqw,26px);align-self:stretch
+}
+.studio .mixer .presets :is(select,option,.chip),
+.studio .mixer .nudge button,.studio .mixer .eqHeading button{color:var(--ink);border-color:var(--line);background:#29483d;border-radius:4px}
+.studio .mixer .eqHeading button{background:#75533e}
+.studio .mixer .presets .chip.chosen{background:#dce5d1;color:#163a30}
+.studio .mixer .presets .chip:hover,.studio .mixer .nudge button:hover,
+.studio .mixer .eqHeading button:hover{background:#3c6050;color:var(--ink)}
+.studio .mixer .faders{margin:8px 0 12px}
+.studio .mixer .band input[type=range]{height:clamp(104px,14vh,195px)}
+.studio .mixer .band input[type=range]::-webkit-slider-runnable-track{background:#112b24}
+.studio .mixer .band input[type=range]::-webkit-slider-thumb{background:#efd5a4}
+.studio .mixer .nudge{gap:2px}
+.studio .mixer .nudge button{height:24px;width:22px}
+.studio .mixer .reactivity{border:none;padding:6px 0}
+.studio .mixer small{color:var(--muted)}
+.studio:not(.immerse) .visual{background:none;justify-content:flex-start;gap:16px;--ink:inherit;--muted:inherit}
+.studio:not(.immerse) .visual .identity{display:flex;flex-direction:column;align-items:flex-start;width:100%;gap:10px;padding:0}
+.studio:not(.immerse) .visual .identity .art{width:min(100%,35vh);box-shadow:none;align-self:center}
+.studio:not(.immerse) .visual .identity>div{max-width:100%}
+.studio:not(.immerse) .visual .identity b{font-size:clamp(19px,2.2cqw,34px);letter-spacing:-.04em}
+.studio:not(.immerse) .visual .identity small{color:var(--muted);font-size:14px}
+.studio:not(.immerse) .scope{background:#112e27;width:100%;padding:10px 12px;border-radius:5px}
+.studio:not(.immerse) .scope .sphere{width:min(100%,22vh)}
+.studio .scopeTools button:not(.swatch){padding:5px 8px}
+.studio .scopeStats{font-size:10px;flex-wrap:wrap;gap:4px}
+.studio.immerse .visual .identity{padding-top:16px;padding-bottom:0}
+@container(max-width:910px){
+ .studio:not(.immerse) .console{grid-template-columns:minmax(0,1fr)}
+ .studio:not(.immerse) .console .visual{flex-direction:row}
+ .studio:not(.immerse) .visual .identity{width:40%}
+ .studio:not(.immerse) .visual .identity .art{width:min(100%,18vh);align-self:start}
+ .studio:not(.immerse) .visual .scope{width:60%}
+ .studio:not(.immerse) .visual .scope .sphere{width:min(100%,16vh)}
+}
+@container(max-width:620px){
+ .studio:not(.immerse) .console .visual{flex-direction:column}
+ .studio:not(.immerse) .visual .identity{flex-direction:row;align-items:center;width:100%}
+ .studio:not(.immerse) .visual .identity .art{width:44px}
+ .studio:not(.immerse) .visual .scope{width:100%}
+ .studio .mixer .nudge{flex-direction:column}
+ .studio .mixer .band{gap:6px}
+}
+

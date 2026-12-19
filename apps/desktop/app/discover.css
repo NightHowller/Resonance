@@ -1,0 +1,50 @@
+.localPicks {
+  border-top:1px solid var(--line);
+  margin:20px 0;
+  padding-top:20px;
+  color:var(--ink);
+}
+.localPicks h2 {margin:0 0 16px;font-size:clamp(21px,2.1cqw,32px)}
+.pickColumns {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:3cqw}
+.pickLead:only-child {grid-column:1/-1}
+.pickSpot {display:grid;grid-template-columns:minmax(130px,min(18cqw,295px)) minmax(0,1fr);align-items:center;gap:2cqw}
+.pickSpot>.art {width:100%;border-radius:2px}
+.pickSpot h3 {
+  font-size:clamp(26px,3cqw,50px);
+  line-height:1.08;
+  font-weight:600;
+  letter-spacing:-.04em;
+  margin:10px 0 0;
+  overflow-wrap:anywhere;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+}
+.pickSpot .pickReason {color:var(--hot);font-size:14px;font-weight:600}
+.pickSpot p {font-size:clamp(14px,1.25cqw,20px);margin:8px 0 18px;line-height:1.4}
+.pickButtons,.pickSearch {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pickButtons button:is(.chip,.primary),.pickSearch button.chip {font-size:13px;padding:8px 11px;gap:6px}
+.pickButtons svg,.pickSearch svg,.pickRow svg:not(.art svg) {height:16px;width:16px}
+.pickList {border-left:1px solid var(--line);padding-left:2.5cqw}
+.pickList h2 {margin-bottom:8px}
+.pickRow {display:flex;align-items:center;border-top:1px solid var(--line);padding:5px 0}
+.pickRow:first-of-type {border-top:0}
+.pickRow>button {color:var(--ink)}
+.pickPlay {justify-content:start;text-align:left;flex:1;min-width:0;padding:4px;gap:12px}
+.pickPlay .art {width:40px;border-radius:2px}
+.pickPlay span:not(.art) {flex:1;min-width:0}
+.pickPlay small {color:var(--muted)}
+.pickSearch {margin-top:24px;padding:20px 0;border-top:1px solid var(--line)}
+.pickSearch h3 {margin:0 12px 0 0;font-size:16px;font-weight:600}
+.pickSearch button span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@container(max-width:970px) {
+  .pickColumns {grid-template-columns:minmax(0,1fr);gap:24px}
+  .pickSpot {grid-template-columns:minmax(120px,24cqw) minmax(0,1fr);gap:22px}
+  .pickList {padding:18px 0 0;border-top:1px solid var(--line);border-left:0}
+  .pickSearch h3 {width:100%;margin-bottom:4px}
+}
+@container(max-width:550px) {
+  .pickSpot {grid-template-columns:minmax(0,1fr);gap:14px}
+  .pickSpot>.art {max-width:220px}
+}
