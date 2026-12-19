@@ -1,0 +1,28 @@
+Resonance Remix Room 2.2.0
+Original sound and preset manifest
+
+Afterglow Circuit — Resonance Remix Room, 72 seconds, 120 BPM, A minor.
+Original score and seeded synthesis in remix-analysis.js. FM tines, pads,
+harmonic bass, swept kick, noise rim and hat. Original sleeve in afterglow.svg.
+
+remix-engine.js synthesizes every layer at playback rate.
+Percussion    Tick (short taps), Break (kick and snap)
+Bass          Sub (sustained), Pulse (syncopated)
+Texture       Air (bright filtered noise), Haze (dark filtered noise)
+FX            Echo (noise repeats), Slice (gated bursts)
+Bonus         Original two-bar drum fill
+
+Preset designs in app/remix.ts
+Subtle        Tick 40%
+Club          Break 80%, Sub 50% with known demo chords, Air 40%, Echo 45%
+Glitch        Tick 60%, Haze 55%, Slice 65%
+Uncertain     Air 36%, Air 52% or Haze 44% respectively
+QA only       Neon Kite, 100 BPM, original D Dorian fixture in tests/local-song.mjs
+
+License and credits
+Created for Resonance. The original demo, layers and preset designs are
+included for playback, layering and recipe creation in Resonance.
+No third-party audio samples, model output recordings or sample packs.
+These permissions do not extend to any recording you open.
+DM Sans and the existing interface dependencies retain their separate
+licenses. See DM-OFL.txt and the installation's Licenses folder.

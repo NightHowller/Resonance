@@ -180,6 +180,10 @@ partial class Desk{
         await Js("document.querySelector('.lyrics button').click()");
         await WaitFor("document.querySelector('audio').currentTime<1");
         Check(true,"synced lyrics highlight and seek");
+        await RemixClick("[title=\"Now Playing\"]");
+        await WaitFor("document.querySelector('#remixNow:disabled') && document.querySelector('#remixDemo:enabled')");
+        Check(await Js("document.querySelector('main').innerText.includes('Remix unavailable')")=="true",
+            "online track explains unavailable Remix and offers the original demo");
         library.SetEndpoint(prior);
         await server.StopAsync();
         if(Environment.GetEnvironmentVariable("RESONANCE_PUBLIC_STREAM")=="1"){

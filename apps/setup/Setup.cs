@@ -7,7 +7,7 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 [assembly: AssemblyTitle("Resonance Music")]
-[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 static class Setup {
     const string RegistryPath=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\ResonanceNext";
 #if QA
@@ -71,7 +71,7 @@ static class Setup {
         shortcut.Description="Resonance local music";shortcut.IconLocation=target+",0";shortcut.Save();
 #if !QA
         using(var key=Registry.CurrentUser.CreateSubKey(RegistryPath)){
-            key.SetValue("DisplayName","Resonance Music");key.SetValue("DisplayVersion","2.1.0");
+            key.SetValue("DisplayName","Resonance Music");key.SetValue("DisplayVersion","2.2.0");
             key.SetValue("DisplayIcon",target);key.SetValue("InstallLocation",folder);
             key.SetValue("UninstallString","\""+Path.Combine(folder,"Uninstall.exe")+"\"");
             key.SetValue("NoModify",1);key.SetValue("NoRepair",1);
@@ -102,16 +102,19 @@ static class Setup {
 #if !QA
                 if(!Confirm("Remove Resonance Music? Your library and settings will be kept."))return 0;
 #endif
-                var temp=Path.Combine(Path.GetTempPath(),"Resonance-Remove-"+Guid.NewGuid().ToString("N")+".exe");
+                // A locked-down TEMP may disallow executable copies. Keep the
+                // helper under this profile and outside the version being removed.
+                var staging=Directory.CreateDirectory(Path.Combine(Home,"ResonanceNext","Temp")).FullName;
+                var temp=Path.Combine(staging,"Resonance-Remove-"+Guid.NewGuid().ToString("N")+".exe");
                 File.Copy(Application.ExecutablePath,temp);
-                Process.Start(new ProcessStartInfo(temp,"finish "+Process.GetCurrentProcess().Id){WorkingDirectory=Path.GetTempPath(),UseShellExecute=false});
+                Process.Start(new ProcessStartInfo(temp,"finish "+Process.GetCurrentProcess().Id){WorkingDirectory=staging,UseShellExecute=false});
                 return 0;
             }
             if(args.Length!=2||args[0]!="finish")return 1;
             try{Process.GetProcessById(Int32.Parse(args[1])).WaitForExit(5000);}catch(ArgumentException){}
 #else
 #if !QA
-            if(!Confirm("Install Resonance Music 2.1.0 for this account? Existing library data will be kept."))return 0;
+            if(!Confirm("Install Resonance Music 2.2.0 for this account? Existing library data will be kept."))return 0;
 #endif
 #endif
             using(var setup=new Mutex(false,@"Local\ResonanceNextSetup")){

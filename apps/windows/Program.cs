@@ -140,6 +140,7 @@ partial class Desk : Form {
         });
         VideoRoutes(app);
         RoomRoutes(app);
+        RemixRoutes(app);
         GlobalRoutes(app);
         TasteRoutes(app);
         PhotoRoutes(app);

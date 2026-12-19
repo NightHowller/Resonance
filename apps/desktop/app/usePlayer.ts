@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from "react"
 import {api,entry,move,Player,Track} from "./core"
 import {useSound} from "./Sound"
-import {fisherYates} from "../../web/lib/shuffle"
+import {fisherYates} from "./playback"
 
 export function prepare(id:string,quality:string){
  void api("listen/"+id+"/prepare?quality="+quality,{}).catch(()=>{})
@@ -30,6 +30,20 @@ export function usePlayer(tracks:Track[],notice:(s:string)=>void){
  const wanted=useRef(false),saves=useRef(Promise.resolve())
  const audio=useRef<HTMLAudioElement>(null),state=useRef(p),lastSave=useRef(0),failed=useRef(new Set<string>())
  const sound=useSound(audio,notice)
+ // Keep the HTML element, queue occurrence and seek position intact while
+ // Remix Room owns output. OS media actions must not restart the old source.
+ const room=useRef<{resume:boolean,send?:(type:string)=>void}|null>(null)
+ function enterRoom(){
+   const el=audio.current!
+   if(!room.current)room.current={resume:!el.paused&&!el.ended}
+   el.pause()
+   sound.start()
+ }
+ function leaveRoom(){
+   const resume=room.current?.resume
+   room.current=null
+   if(resume)play()
+ }
  const item=p.queue[p.index],track=item?.online||tracks.find(x=>x.id===item?.trackId)
  const upcoming=p.queue[p.index+1]??(p.repeat==="all"?p.queue[0]:undefined)
  const nextId=upcoming?.online?.id
@@ -51,6 +65,7 @@ export function usePlayer(tracks:Track[],notice:(s:string)=>void){
  }
  function source(id:string){return "/api/listen/"+id+"?quality="+sound.s.quality}
  function play(){
+   if(room.current){room.current.send?.('play');return}
    const online=state.current.queue[state.current.index]?.online
    if(online&&audio.current&&!audio.current.getAttribute("src")){
      audio.current.src=source(online.id);audio.current.currentTime=state.current.seconds
@@ -94,7 +109,7 @@ export function usePlayer(tracks:Track[],notice:(s:string)=>void){
  }
  function step(delta:number,auto=false,error=false){
    const a=audio.current!
-   if(!item)return
+   if(room.current||!item)return
    if(delta<0&&a.currentTime>3&&!error){seek(0);return}
    if(auto&&p.repeat==="one"&&!error){a.currentTime=0;play();return}
    let index=p.index+delta
@@ -125,6 +140,7 @@ export function usePlayer(tracks:Track[],notice:(s:string)=>void){
  function volume(v:number,m=false){const a=audio.current!;a.volume=v;a.muted=m;change({volume:v,muted:m})}
  useEffect(()=>{
    const key=(e:KeyboardEvent)=>{
+     if(room.current)return
      if(e.target instanceof HTMLElement&&e.target.closest('input,select,textarea,dialog,[contenteditable]'))return
      if(e.code==="Space"&&(!(e.target instanceof HTMLButtonElement)||!e.target.matches(":focus-visible"))){e.preventDefault();toggle()}
      if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const d=e.key==="ArrowLeft"?-1:1;e.shiftKey?step(d):seek(clock.get()+d*10)}
@@ -132,7 +148,7 @@ export function usePlayer(tracks:Track[],notice:(s:string)=>void){
    }
    window.addEventListener("keydown",key)
    if(navigator.mediaSession){
-     navigator.mediaSession.setActionHandler("play",play);navigator.mediaSession.setActionHandler("pause",()=>audio.current?.pause())
+     navigator.mediaSession.setActionHandler("play",play);navigator.mediaSession.setActionHandler("pause",()=>room.current?room.current.send?.("pause"):audio.current?.pause())
      navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1))
    }
    return ()=>window.removeEventListener("keydown",key)
@@ -156,9 +172,9 @@ export function usePlayer(tracks:Track[],notice:(s:string)=>void){
    notice("File unavailable or unsupported. Check your drive and rescan.")
    failed.current.add(current.id);if(wanted.current)step(1,true,true)
  }
- return {p,track,item,sound,listen,resumeSession,streamError,clock,playing,buffering,context,restore,select,step,toggle,seek,volume,add,reorder,remove,change,shuffle,
+ return {p,track,item,sound,room,enterRoom,leaveRoom,listen,resumeSession,streamError,clock,playing,buffering,context,restore,select,step,toggle,seek,volume,add,reorder,remove,change,shuffle,
   props:{ref:audio,preload:"auto",onWaiting:()=>bufferingSet(true),onCanPlay:()=>bufferingSet(false),onStalled:()=>bufferingSet(true),
-    onPlaying:()=>{report("");sound.start();playingSet(true);bufferingSet(false);failed.current.clear();if(item&&!item.online)void api<string[]>("history/"+item.trackId,{}).then(ids=>window.dispatchEvent(new CustomEvent("played",{detail:ids}))).catch(()=>notice("Could not save history"))},
+    onPlaying:()=>{if(room.current){audio.current?.pause();return}report("");sound.start();playingSet(true);bufferingSet(false);failed.current.clear();if(item&&!item.online)void api<string[]>("history/"+item.trackId,{}).then(ids=>window.dispatchEvent(new CustomEvent("played",{detail:ids}))).catch(()=>notice("Could not save history"))},
     onPause:()=>{playingSet(false);bufferingSet(false);if(audio.current?.currentTime&&!audio.current.ended)change({})},
     onEnded:()=>step(1,true),
     onError:playbackError,

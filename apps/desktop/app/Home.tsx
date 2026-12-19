@@ -2,7 +2,7 @@ import {useSyncExternalStore,useCallback,useEffect,useMemo,useRef,useState,type 
 import {ArrowUpRight,ChevronLeft,ChevronRight,Globe,Import,ListMusic,ListPlus,Pause,Play,RefreshCw,Shuffle,SlidersHorizontal} from "lucide-react"
 import {api,GHit,Library,Track,albumKey} from "./core"
 import {Art,GArt} from "./Art"
-import {formatDuration} from "../../web/lib/format"
+import {formatDuration} from "./playback"
 import "./home.css"
 import type {usePlayer} from "./usePlayer"
 
